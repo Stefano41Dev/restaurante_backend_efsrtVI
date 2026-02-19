@@ -66,6 +66,12 @@ public class OrdenServiceImpl implements OrdenService {
     }
 
     @Override
+    public Page<OrdenResponseDTO> obtenerOrdenesPorEstado(Pageable pageable, String estado) {
+        Page<Orden> ordenes = ordenRepository.findByEstado(EstadoOrden.valueOf(estado), pageable);
+        return ordenes.map(ordenMapper::toResponseDto);
+    }
+
+    @Override
     public Page<OrdenResponseDTO> obtenerOrdenes(Pageable pageable) {
         return ordenRepository.findAll(pageable).map(ordenMapper::toResponseDto);
     }
@@ -168,7 +174,12 @@ public class OrdenServiceImpl implements OrdenService {
         messagingTemplate.convertAndSend("/topic/ordenes/cambio-estado", ordenDto);
         return ordenDto;
     }
-
+    @Override
+    @Transactional(readOnly = true)
+    public List<OrdenResponseDTO> listarTodasConDetalles() {
+        List<Orden> ordenes = ordenRepository.findAllWithDetalles();
+        return ordenes.stream().map(ordenMapper::toResponseDto).toList();
+    }
     @Override
     @Transactional
     public void desactivarOrdenes() {

@@ -24,8 +24,18 @@ public interface OrdenRepository extends JpaRepository<Orden, Long> {
 
     Optional<Orden> findByMesa_IdAndEstadoAndActivoTrue(Short mesaId, EstadoOrden estado);
 
+    Page<Orden> findByEstado(EstadoOrden estado, Pageable pageable);
+
     @Modifying
     @Query("UPDATE Orden o SET o.activo = false WHERE (o.estado = 'CANCELADA' OR o.estado = 'PAGADA') AND o.activo = true")
     void desactivarOrdenesCanceladasPagadas();
 
+    @Query("""
+    SELECT o FROM Orden o
+    JOIN FETCH o.detalles d
+    JOIN FETCH d.itemMenu
+    JOIN FETCH o.mesa
+    WHERE o.estado = 'PAGADA' AND o.activo = true
+""")
+    List<Orden> findAllWithDetalles();
 }

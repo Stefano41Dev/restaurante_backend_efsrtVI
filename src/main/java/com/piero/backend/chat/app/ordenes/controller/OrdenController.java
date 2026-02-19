@@ -28,7 +28,14 @@ public class OrdenController {
         Page<OrdenResponseDTO> ordenes = ordenService.obtenerOrdenes(pageable);
         return ResponseEntity.ok(ordenes);
     }
-
+    @GetMapping("/estado")
+    public ResponseEntity<Page<OrdenResponseDTO>> obtenerOrdenesPorEstado(
+            Pageable pageable,
+            @RequestParam(required = false, name = "estado") String estado
+    ) {
+        Page<OrdenResponseDTO> ordenes = ordenService.obtenerOrdenesPorEstado(pageable, estado);
+        return ResponseEntity.ok(ordenes);
+    }
     @GetMapping("/hoy")
     public ResponseEntity<Page<OrdenResponseDTO>> obtenerOrdenesDelDia(
             Pageable pageable,
@@ -76,6 +83,7 @@ public class OrdenController {
         simpMessagingTemplate.convertAndSend("/topic/ordenes/cambio-estado", ordenEstadoActualizado);
         return ResponseEntity.ok(ordenEstadoActualizado);
     }
+
 
     @DeleteMapping()
     public ResponseEntity<?> desactivarOrdenes() {
